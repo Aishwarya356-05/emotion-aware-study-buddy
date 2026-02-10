@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion-Aware Study Buddy</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="brand">
+                    <div class="logo">SB</div>
+                    <div>
+                        <h1>Study Buddy</h1>
+                        <p class="subtitle">Your emotion-aware learning companion</p>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">🌙</button>
+                </div>
+            </div>
+
+            <div class="quick-actions" aria-hidden="false">
+                <button type="button" class="quick-btn" data-msg="Study plan">Study plan</button>
+                <button type="button" class="quick-btn" data-msg="Explain concept">Explain concept</button>
+                <button type="button" class="quick-btn" data-msg="Motivate me">Motivate me</button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                {% if response %}
+                    <div class="message user-message">
+                        <div class="message-bubble">{{ last_message }}</div>
+                    </div>
+                    <div class="message bot-message">
+                        <div class="emotion-info">
+                            <span class="emotion-badge">{{ emotion }}</span>
+                            <span class="language-badge">{{ language }}</span>
+                        </div>
+                        <div class="message-bubble">{{ response }}</div>
+                        {% if resources %}
+                            <div class="resource-list">
+                                <p class="resource-title">Resources to study:</p>
+                                <ul>
+                                {% for r in resources %}
+                                    <li><a class="resource-link" href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a></li>
+                                {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="welcome-message">
+                        <p>Hi there! How are you feeling about studying today?</p>
+                        <p style="font-size: 0.9em; margin-top: 10px; opacity: 0.8;">Available in: English, हिंदी, தமிழ், తెలుగు, मराठी, বাংলা, ಕನ್ನಡ</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <form method="POST" class="chat-form">
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        name="message" 
+                        placeholder="Ask a topic or tell me how you're feeling..." 
+                        required
+                        autocomplete="off"
+                        class="chat-input"
+                    >
+                    <button type="submit" class="send-button">Send</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        // Quick buttons: fill input and submit
+        document.addEventListener('DOMContentLoaded', function(){
+            const quickBtns = document.querySelectorAll('.quick-btn');
+            const input = document.querySelector('.chat-input');
+            const form = document.querySelector('.chat-form');
+            quickBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    input.value = btn.dataset.msg;
+                    form.submit();
+                });
+            });
+
+            // Auto-scroll chat messages to bottom
+            const chat = document.getElementById('chatMessages');
+            if(chat) chat.scrollTop = chat.scrollHeight;
+        });
+        // Theme toggle: read/save to localStorage and set data-theme attribute
+        (function(){
+            const btn = document.getElementById('themeToggle');
+            if(!btn) return;
+            const apply = (t)=> document.documentElement.setAttribute('data-theme', t);
+            const current = localStorage.getItem('theme') || 'light';
+            apply(current);
+            btn.textContent = current === 'dark' ? '☀️' : '🌙';
+            btn.addEventListener('click', ()=>{
+                const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                apply(next);
+                localStorage.setItem('theme', next);
+                btn.textContent = next === 'dark' ? '☀️' : '🌙';
+            });
+        })();
+    </script>
+</body>
+</html>
