@@ -136,8 +136,9 @@ def detect_topic(text):
     sorted_topics = sorted(topics_resources.keys(), key=len, reverse=True)
     
     for key in sorted_topics:
-        # Use word boundary check
-        if re.search(r'\b' + re.escape(key) + r'\b', t):
+        # Use (?:^|\s) instead of \b for more robust matching
+        pattern = r'(?:^|\s)(' + re.escape(key) + r')(?:$|\s|[.,!?])'
+        if re.search(pattern, t):
             return key
             
     # check some common keywords
@@ -280,7 +281,7 @@ def suggest_websites(text, language):
     websites = []
     
     # Linear Algebra & Mathematics
-    if any(word in text_lower for word in ['linear algebra', 'matrices', 'vectors', 'eigenvalues', 'linear equations']):
+    if re.search(r'(?:^|\s)(linear algebra|matrices|vectors|eigenvalues|linear equations)(?:$|\s|[.,!?])', text_lower):
         websites.extend([
             {"title": "3Blue1Brown - Essence of Linear Algebra", "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"},
             {"title": "Khan Academy - Linear Algebra", "url": "https://www.khanacademy.org/math/linear-algebra"},
@@ -289,7 +290,7 @@ def suggest_websites(text, language):
         ])
     
     # Science & Technology
-    elif any(word in text_lower for word in ['python', 'programming', 'code', 'javascript', 'java', 'coding']):
+    elif re.search(r'(?:^|\s)(python|programming|code|javascript|java|coding)(?:$|\s|[.,!?])', text_lower):
         websites.extend([
             {"title": "Stack Overflow - Programming Q&A", "url": "https://stackoverflow.com"},
             {"title": "GitHub - Code Repository", "url": "https://github.com"},
@@ -297,14 +298,14 @@ def suggest_websites(text, language):
             {"title": "LeetCode - Coding Practice", "url": "https://leetcode.com"}
         ])
     
-    elif any(word in text_lower for word in ['c programming', 'c language', 'encoder', 'data structures']):
+    elif re.search(r'(?:^|\s)(c programming|c language|encoder|data structures)(?:$|\s|[.,!?])', text_lower):
         websites.extend([
             {"title": "GeeksforGeeks - C Language", "url": "https://www.geeksforgeeks.org/c-programming-language/"},
             {"title": "TutorialsPoint - C Programming", "url": "https://www.tutorialspoint.com/cprogramming/"},
             {"title": "HackerRank - C Challenges", "url": "https://www.hackerrank.com/domains/c"},
         ])
     
-    elif any(word in text_lower for word in ['machine learning', 'ai', 'artificial intelligence', 'neural networks', 'deep learning']):
+    elif re.search(r'(?:^|\s)(machine learning|ai|artificial intelligence|neural networks|deep learning)(?:$|\s|[.,!?])', text_lower):
         websites.extend([
             {"title": "Kaggle - ML Datasets & Competitions", "url": "https://www.kaggle.com"},
             {"title": "TensorFlow - Official Documentation", "url": "https://www.tensorflow.org"},
@@ -312,7 +313,7 @@ def suggest_websites(text, language):
             {"title": "Andrew Ng ML Course - Coursera", "url": "https://www.coursera.org/learn/machine-learning"}
         ])
     
-    elif any(word in text_lower for word in ['data science', 'pandas', 'data analysis', 'statistics']):
+    elif re.search(r'(?:^|\s)(data science|pandas|data analysis|statistics)(?:$|\s|[.,!?])', text_lower):
         websites.extend([
             {"title": "Kaggle - Data Science Projects", "url": "https://www.kaggle.com"},
             {"title": "Pandas Documentation", "url": "https://pandas.pydata.org/"},
@@ -321,7 +322,7 @@ def suggest_websites(text, language):
         ])
     
     # General Knowledge
-    elif any(word in text_lower for word in ['wikipedia', 'history', 'biography', 'facts', 'information', 'prime minister', 'india']):
+    elif re.search(r'(?:^|\s)(wikipedia|history|biography|facts|information|prime minister|india)(?:$|\s|[.,!?])', text_lower):
         websites.extend([
             {"title": "Wikipedia - Encyclopedia", "url": "https://www.wikipedia.org"},
             {"title": "Britannica - Reference", "url": "https://www.britannica.com"},
@@ -329,7 +330,7 @@ def suggest_websites(text, language):
         ])
     
     # Video Learning & Courses
-    elif any(word in text_lower for word in ['how to', 'tutorial', 'video', 'learn', 'course', 'class', 'lecture']):
+    elif re.search(r'(?:^|\s)(how to|tutorial|video|learn|course|class|lecture)(?:$|\s|[.,!?])', text_lower):
         websites.extend([
             {"title": "YouTube - Video Learning", "url": "https://www.youtube.com"},
             {"title": "Coursera - Online Courses", "url": "https://www.coursera.org"},
